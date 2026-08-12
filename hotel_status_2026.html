@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>협약체결 숙박시설 세부 현황 및 실시간 잔여 객실 조회 ('26. 3. 4.)</title>
+<style>
+  :root {
+    --primary-color: #1a365d;
+    --secondary-color: #2b6cb0;
+    --accent-color: #3182ce;
+    --bg-color: #f7fafc;
+    --card-bg: #ffffff;
+    --border-color: #e2e8f0;
+    --text-color: #2d3748;
+    --text-muted: #718096;
+    --badge-bg: #ebf8ff;
+    --badge-color: #2b6cb0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.5;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 24px 32px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  header p {
+    font-size: 0.95rem;
+    opacity: 0.9;
+  }
+
+  .search-filter {
+    background: var(--card-bg);
+    padding: 16px 24px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-filter input {
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    min-width: 250px;
+    outline: none;
+  }
+
+  .search-filter input:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.15);
+  }
+
+  .guide-box {
+    background-color: #fffaf0;
+    border-left: 4px solid #dd6b20;
+    padding: 16px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+    color: #744210;
+  }
+
+  .guide-box ul {
+    margin-left: 20px;
+    margin-top: 6px;
+  }
+
+  .table-container {
+    background: var(--card-bg);
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    overflow-x: auto;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    margin-bottom: 32px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+  }
+
+  th {
+    background-color: #f8fafc;
+    color: var(--primary-color);
+    font-weight: 600;
+    padding: 12px 14px;
+    border-bottom: 2px solid var(--border-color);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+  }
+
+  tbody tr:hover {
+    background-color: #f1f5f9;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background-color: var(--badge-bg);
+    color: var(--badge-color);
+    text-align: center;
+  }
+
+  .badge-high { background-color: #e6fffa; color: #234e52; }
+  .badge-mid { background-color: #fefcbf; color: #744210; }
+  .badge-low { background-color: #edf2f7; color: #4a5568; }
+
+  .btn-check {
+    display: inline-block;
+    padding: 6px 12px;
+    background-color: var(--accent-color);
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: background-color 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-check:hover {
+    background-color: var(--secondary-color);
+  }
+
+  .btn-promo {
+    background-color: #805ad5;
+  }
+  .btn-promo:hover {
+    background-color: #6b46c1;
+  }
+
+  .price-old {
+    text-decoration: line-through;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin-left: 4px;
+  }
+
+  .note-list {
+    list-style: none;
+    font-size: 0.8rem;
+  }
+
+  .note-pro { color: #2e7d32; }
+  .note-con { color: #c62828; }
+
+  @media (max-width: 768px) {
+    body { padding: 10px; }
+    header { padding: 16px; }
+    th, td { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🏢 협약체결 숙박시설 세부 현황</h1>
+    <p>기준일: 2026. 3. 4. | 직원 출장 시 실시간 잔여 객실 확인 및 협약 요금 이용 가능</p>
+  </header>
+
+  <div class="guide-box">
+    <strong>💡 실시간 잔여 객실 확인 및 예약 안내</strong>
+    <ul>
+      <li><strong>[실시간 잔여확인]</strong> 버튼을 클릭하면 해당 숙소의 네이버 지도 검색 결과로 바로 이동하여 잔여 객실 및 실시간 요금을 파악할 수 있습니다.</li>
+      <li>프로모션 코드가 지정된 숙소는 지정된 전용 시스템 링크 접속 후 안내된 기업 코드를 입력하셔야 협약 할인가가 적용됩니다.</li>
+    </ul>
+  </div>
+
+  <div class="search-filter">
+    <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="지역, 숙소명, 주소 검색...">
+  </div>
+
+  <div class="table-container">
+    <table id="hotelTable">
+      <thead>
+        <tr>
+          <th>지역</th>
+          <th>상호</th>
+          <th>주소 및 연락처</th>
+          <th>대상기관과의 거리</th>
+          <th>활용도</th>
+          <th>객실 유형</th>
+          <th>협약가 (협약전)</th>
+          <th>비고 (장/단점)</th>
+          <th>실시간 잔여확인</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- 세종 -->
+        <tr>
+          <td><strong>세종시</strong></td>
+          <td><strong>베스트웨스턴 플러스호텔세종</strong></td>
+          <td>어진동 540<br><small>044-330-3300</small></td>
+          <td>산업통상자원부 앞</td>
+          <td><span class="badge badge-high">상</span></td>
+          <td>스탠다드</td>
+          <td>90,000원<span class="price-old">(150,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 카페 10% 할인, 헬스장 무료, 코인세탁기</li>
+              <li class="note-con">✖ 조식 18,700원</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/베스트웨스턴 플러스호텔세종" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td><strong>세종시</strong></td>
+          <td><strong>정부세종컨벤션센터 지원동</strong> <span class="badge">(26년 신규)</span></td>
+          <td>어진동 735<br><small>044-330-1483</small></td>
+          <td>세종청사 도보 10분</td>
+          <td>-</td>
+          <td>디럭스</td>
+          <td>80,000원</td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 25년 말 리뉴얼 공사 완료</li>
+              <li>※ 기업체 코드: <strong>BAI</strong></li>
+            </ul>
+          </td>
+          <td><a href="https://be4.wingsbooking.com/SJSCC1111" target="_blank" class="btn-check btn-promo">전용예약 (코드:BAI)</a></td>
+        </tr>
+
+        <!-- 청주 -->
+        <tr>
+          <td rowspan="2"><strong>청주시</strong><br><small>(세종 인근)</small></td>
+          <td rowspan="2"><strong>빈센트호텔</strong></td>
+          <td rowspan="2">흥덕구 오송읍 오송생명13로 52-3<br><small>043-234-7000</small></td>
+          <td rowspan="2">세종청사 차량 25분<br>(오송역 인근)</td>
+          <td rowspan="2"><span class="badge badge-high">상</span></td>
+          <td>스탠다드</td>
+          <td>80,000원<span class="price-old">(90,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 객실 상황에 따라 스탠다드→디럭스 무료 업그레이드</li>
+              <li class="note-con">✖ 조식 10,000원, 여비 초과</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/오송 빈센트호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>디럭스</td>
+          <td>90,000원<span class="price-old">(110,000)</span></td>
+        </tr>
+
+        <tr>
+          <td rowspan="2"><strong>청주시</strong></td>
+          <td rowspan="2"><strong>오송스테이호텔</strong></td>
+          <td rowspan="2">흥덕구 오송읍 봉산2길 76-9<br><small>043-232-0111</small></td>
+          <td rowspan="2">세종청사 차량 25분<br>(오송역 인근)</td>
+          <td rowspan="2"><span class="badge badge-low">하</span></td>
+          <td>스탠다드</td>
+          <td>80,000원<span class="price-old">(90,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 디럭스부터 스타일러 제공</li>
+              <li class="note-con">✖ 조식 10,000원, 방음 취약, 여비 초과</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/오송스테이호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>디럭스</td>
+          <td>90,000원<span class="price-old">(100,000)</span></td>
+        </tr>
+
+        <!-- 대전 -->
+        <tr>
+          <td><strong>대전시</strong></td>
+          <td><strong>라마다대전호텔</strong></td>
+          <td>유성구 계룡로 127<br><small>042-540-1004</small></td>
+          <td>대전청사 지하철 4정거장</td>
+          <td><span class="badge badge-high">상</span></td>
+          <td>스탠다드</td>
+          <td>100,000원<span class="price-old">(120,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 청결도 우수, 헬스장 무료</li>
+              <li class="note-con">✖ 조식 18,000원, 여비 초과</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/라마다대전호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>대전시</strong></td>
+          <td rowspan="2"><strong>스탕달호텔</strong></td>
+          <td rowspan="2">유성구 온천북로 14<br><small>042-822-1435</small></td>
+          <td rowspan="2">대전청사 지하철 4정거장</td>
+          <td rowspan="2"><span class="badge badge-high">상</span></td>
+          <td>레지던스</td>
+          <td>78,000원<span class="price-old">(120,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 조식 무료, 스타일러, 취사 가능</li>
+              <li class="note-con">✖ 주차 공간 부족</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/대전 스탕달호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>슈페리어</td>
+          <td>78,000원<span class="price-old">(150,000)</span></td>
+        </tr>
+
+        <tr>
+          <td><strong>대전시</strong></td>
+          <td><strong>호텔 디에디션</strong></td>
+          <td>서구 둔산남로91번길 13<br><small>042-550-9000</small></td>
+          <td>대전시청 도보 5분</td>
+          <td><span class="badge badge-low">하</span></td>
+          <td>스탠다드</td>
+          <td>90,000원<span class="price-old">(130,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 대전시청, 대전청사 접근성 우수</li>
+              <li class="note-con">✖ 조식 10,000원, 주차 공간 부족</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/호텔 디에디션" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+
+        <!-- 충북 혁신도시 -->
+        <tr>
+          <td><strong>음성군</strong></td>
+          <td><strong>거성호텔</strong></td>
+          <td>맹동면 장성로 107<br><small>043-878-2300</small></td>
+          <td>가스안전공사 도보 10분</td>
+          <td><span class="badge badge-low">하</span></td>
+          <td>디럭스</td>
+          <td>88,000원<span class="price-old">(108,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 조식 무료</li>
+              <li class="note-con">✖ 여비 초과</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/음성 거성호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td><strong>음성군</strong></td>
+          <td><strong>나무호텔</strong></td>
+          <td>맹동면 장성5길 14<br><small>043-882-8866</small></td>
+          <td>가스안전공사 도보 10분</td>
+          <td><span class="badge badge-low">하</span></td>
+          <td>비즈니스</td>
+          <td>70,000원<span class="price-old">(88,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-con">✖ 조식 15,000원, 청결도 미흡</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/음성 나무호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td><strong>진천군</strong></td>
+          <td><strong>미니호텔</strong></td>
+          <td>덕산면 용몽3길 48<br><small>043-532-6663</small></td>
+          <td>가스안전공사 차량 10분</td>
+          <td><span class="badge badge-low">하</span></td>
+          <td>스탠다드</td>
+          <td>60,000원<span class="price-old">(80,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 미니 카페 무료 이용</li>
+              <li class="note-con">✖ 조식 10,000원</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/진천 미니호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+
+        <!-- 충남 혁신도시 -->
+        <tr>
+          <td rowspan="2"><strong>홍성군</strong></td>
+          <td rowspan="2"><strong>솔레어호텔</strong></td>
+          <td rowspan="2">홍성읍 조양로205번길 60<br><small>0507-1425-8925</small></td>
+          <td rowspan="2">충남도청 차량 15분</td>
+          <td rowspan="2"><span class="badge badge-low">하</span></td>
+          <td>일반</td>
+          <td>50,000원<span class="price-old">(55,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 특실부터 스타일러 구비</li>
+              <li class="note-con">✖ 조식 미제공</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/홍성 솔레어호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>특실</td>
+          <td>65,000원<span class="price-old">(80,000)</span></td>
+        </tr>
+
+        <!-- 광주/전남 혁신도시 -->
+        <tr>
+          <td rowspan="2"><strong>나주시</strong></td>
+          <td rowspan="2"><strong>호텔뷰</strong></td>
+          <td rowspan="2">중야2길 20 2층<br><small>061-331-7777</small></td>
+          <td rowspan="2">aT 도보 5분<br>한전KPS 도보 10분</td>
+          <td rowspan="2"><span class="badge badge-low">하</span></td>
+          <td>싱글 트윈</td>
+          <td>70,000원<span class="price-old">(75,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 전 객실 스타일러, 조식 무료</li>
+              <li class="note-con">✖ 성수기(9~11월) 할인 제한</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/나주 호텔뷰" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>디럭스 더블</td>
+          <td>75,000원<span class="price-old">(80,000)</span></td>
+        </tr>
+
+        <tr>
+          <td rowspan="2"><strong>나주시</strong></td>
+          <td rowspan="2"><strong>웨스턴호텔</strong></td>
+          <td rowspan="2">배멧3길 5-18<br><small>061-332-3133</small></td>
+          <td rowspan="2">aT 도보 5분<br>한전/한전KPS 도보 10분</td>
+          <td rowspan="2"><span class="badge badge-high">상</span></td>
+          <td>스탠다드 더블</td>
+          <td>66,000원<span class="price-old">(70,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 전 객실 스타일러, 조식 무료</li>
+              <li class="note-con">✖ 조명 어두움</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/나주 웨스턴호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>스탠다드 트윈</td>
+          <td>70,000원<span class="price-old">(80,000)</span></td>
+        </tr>
+
+        <!-- 광주 -->
+        <tr>
+          <td><strong>광주시</strong></td>
+          <td><strong>유탑 부티크 호텔 앤 레지던스</strong></td>
+          <td>서구 시청로 53<br><small>062-370-8000</small></td>
+          <td>시청 도보 15분</td>
+          <td><span class="badge badge-mid">중</span></td>
+          <td>디럭스 더블</td>
+          <td>80,000원<span class="price-old">(100,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 청결도 우수, 인근 식당 다수</li>
+              <li class="note-con">✖ 조식 18,000원</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/광주 유탑부티크호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+
+        <!-- 전북 혁신도시 -->
+        <tr>
+          <td rowspan="2"><strong>완주군</strong></td>
+          <td rowspan="2"><strong>이둔호텔</strong></td>
+          <td rowspan="2">이서면 오공로 21-25<br><small>063-237-4563</small></td>
+          <td rowspan="2">LX 도보 15분<br>KESCO 도보 5분</td>
+          <td rowspan="2"><span class="badge badge-low">하</span></td>
+          <td>스탠다드</td>
+          <td>70,000원<span class="price-old">(75,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 전 객실 스타일러, 조식 무료</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/완주 이둔호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>디럭스</td>
+          <td>80,000원<span class="price-old">(90,000)</span></td>
+        </tr>
+
+        <tr>
+          <td rowspan="2"><strong>완주군</strong></td>
+          <td rowspan="2"><strong>호텔원</strong></td>
+          <td rowspan="2">이서면 오공로 21-13<br><small>0507-1397-9334</small></td>
+          <td rowspan="2">LX 도보 15분<br>KESCO 도보 5분</td>
+          <td rowspan="2"><span class="badge badge-mid">중</span></td>
+          <td>스탠다드</td>
+          <td>70,000원<span class="price-old">(70,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 공동 이용 스타일러 구비</li>
+              <li class="note-con">✖ 조식 10,000원</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/완주 호텔원" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>디럭스</td>
+          <td>70,000원<span class="price-old">(100,000)</span></td>
+        </tr>
+
+        <!-- 목포 -->
+        <tr>
+          <td><strong>목포시</strong></td>
+          <td><strong>아야나호텔</strong></td>
+          <td>통일대로 102<br><small>010-4353-8601</small></td>
+          <td>전남도청 차량 10분</td>
+          <td><span class="badge badge-mid">중</span></td>
+          <td>슈페리어</td>
+          <td>60,000원<span class="price-old">(80,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 전 객실 스타일러, 인근 식당 다수</li>
+              <li class="note-con">✖ 조식 미제공</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/목포 아야나호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+
+        <!-- 진주 -->
+        <tr>
+          <td rowspan="2"><strong>진주시</strong></td>
+          <td rowspan="2"><strong>뉴그랜드호텔</strong></td>
+          <td rowspan="2">에나로 97 5층<br><small>055-756-7777</small></td>
+          <td rowspan="2">LH, 남동발전 도보 10분</td>
+          <td rowspan="2"><span class="badge badge-mid">중</span></td>
+          <td>디럭스 A</td>
+          <td>65,000원</td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-con">✖ 조식 5,000원, 방음 취약</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/진주 뉴그랜드호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>디럭스 B</td>
+          <td>70,000원</td>
+        </tr>
+
+        <tr>
+          <td><strong>진주시</strong></td>
+          <td><strong>뉴라온스테이 호텔</strong></td>
+          <td>영천강로 166<br><small>055-751-1111</small></td>
+          <td>LH, 남동발전 도보 10분</td>
+          <td><span class="badge badge-high">상</span></td>
+          <td>슈페리어 더블/트윈</td>
+          <td>70,000원<span class="price-old">(90,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 조식 구성 우수</li>
+              <li class="note-con">✖ 조식 11,000원, 성수기 할인 제한</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/진주 뉴라온스테이" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+
+        <!-- 부산 -->
+        <tr>
+          <td><strong>부산시</strong></td>
+          <td><strong>아바니 센트럴 부산</strong></td>
+          <td>남구 전포대로 133<br><small>051-791-5800</small></td>
+          <td>캠코, 기보 도보 2분</td>
+          <td><span class="badge badge-high">상</span></td>
+          <td>디럭스</td>
+          <td>99,000원<span class="price-old">(150,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 헬스장 무료</li>
+              <li class="note-con">✖ 조식 23,100원, 여비 초과</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/아바니 센트럴 부산" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td><strong>부산시</strong></td>
+          <td><strong>아르반 호텔</strong></td>
+          <td>진구 중앙대로691번길 32<br><small>051-805-9901</small></td>
+          <td>캠코 2정거장 / 시청 3정거장</td>
+          <td><span class="badge badge-low">하</span></td>
+          <td>베이직 더블</td>
+          <td>80,000원<span class="price-old">(98,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li>※ 홈페이지 전용 예약 (코드: <strong>서울감사원</strong>)</li>
+              <li class="note-con">✖ 조식 12,000원</li>
+            </ul>
+          </td>
+          <td><a href="https://arbanhotel.com/" target="_blank" class="btn-check btn-promo">홈페이지 예약</a></td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>부산시</strong></td>
+          <td rowspan="2"><strong>라마다 앙코르 바이윈덤 해운대</strong></td>
+          <td rowspan="2">해운대구 구남로 9<br><small>051-610-3000</small></td>
+          <td rowspan="2">부산시청 지하철 10정거장</td>
+          <td rowspan="2"><span class="badge badge-low">하</span></td>
+          <td>슈페리어 더블</td>
+          <td>70,000원<span class="price-old">(120,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 헬스장, 코인세탁기</li>
+              <li class="note-con">✖ 조식 22,000원</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/라마다 앙코르 바이윈덤 해운대" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>디럭스 트윈</td>
+          <td>80,000원<span class="price-old">(130,000)</span></td>
+        </tr>
+        <tr>
+          <td><strong>부산시</strong></td>
+          <td><strong>라발스호텔</strong></td>
+          <td>영도구 봉래나루로 82<br><small>051-790-1500</small></td>
+          <td>부산역 지하철 2정거장</td>
+          <td><span class="badge badge-mid">중</span></td>
+          <td>스탠다드</td>
+          <td>80,000원<span class="price-old">(104,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 헬스장 무료, 오션뷰 전망</li>
+              <li class="note-con">✖ 조식 20,000원</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/부산 라발스호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td><strong>부산시</strong></td>
+          <td><strong>부산시티호텔</strong> <span class="badge">(26년 신규)</span></td>
+          <td>연제구 신촌로 19<br><small>051-851-1122</small></td>
+          <td>시청 도보 2분</td>
+          <td>-</td>
+          <td>슈페리어</td>
+          <td>80,000원<span class="price-old">(100,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 시청역 인근, 청결도 우수</li>
+              <li class="note-con">✖ 조식 15,000원</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/부산시티호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>부산시</strong></td>
+          <td rowspan="2"><strong>매그넘 / 래디언트 남포</strong> <span class="badge">(26년 신규)</span></td>
+          <td rowspan="2">중구 비프광장로 20 / 중구로5번길 14<br><small>1811-8394</small></td>
+          <td rowspan="2">부산역 지하철 3정거장</td>
+          <td rowspan="2">-</td>
+          <td>슈페리어</td>
+          <td>60,000원 ~ 70,000원</td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 신축, 인근 식당 다수</li>
+              <li class="note-con">✖ 조식 없음</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/매그넘호텔 남포" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>디럭스 / 복층</td>
+          <td>70,000원 ~ 80,000원</td>
+        </tr>
+
+        <!-- 울산 -->
+        <tr>
+          <td><strong>울산시</strong></td>
+          <td><strong>롯데시티호텔 울산</strong></td>
+          <td>남구 삼산로 204<br><small>052-990-1000</small></td>
+          <td>시청 10분, 석유공사 20분</td>
+          <td><span class="badge badge-mid">중</span></td>
+          <td>스탠다드</td>
+          <td>80,000원<span class="price-old">(100,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 헬스장 무료</li>
+              <li class="note-con">✖ 조식 18,000원, 방음 취약</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/롯데시티호텔 울산" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td><strong>울산시</strong></td>
+          <td><strong>신라스테이 울산</strong></td>
+          <td>남구 삼산로 200<br><small>052-901-9185</small></td>
+          <td>시청 10분, 석유공사 20분</td>
+          <td><span class="badge badge-mid">중</span></td>
+          <td>스탠다드 더블</td>
+          <td>80,000원<span class="price-old">(95,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 헬스장 무료</li>
+              <li class="note-con">✖ 방음 취약, 조식 16,500원</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/신라스테이 울산" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td><strong>울산시</strong></td>
+          <td><strong>호텔리버사이드</strong></td>
+          <td>중구 젊음의거리 20<br><small>052-956-0100</small></td>
+          <td>시청 10분, 석유공사 10분</td>
+          <td><span class="badge badge-low">하</span></td>
+          <td>스탠다드 더블</td>
+          <td>70,000원<span class="price-old">(72,500)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 헬스장/조식 무료, 전 객실 세탁기</li>
+              <li class="note-con">✖ 객실 조명 어두움</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/울산 호텔리버사이드" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+
+        <!-- 대구 -->
+        <tr>
+          <td><strong>대구시</strong></td>
+          <td><strong>호텔골든캐프</strong></td>
+          <td>동구 율암로 156-28<br><small>0507-1440-9067</small></td>
+          <td>혁신도시 차량 10분</td>
+          <td><span class="badge badge-high">상</span></td>
+          <td>스탠다드</td>
+          <td>63,000원<span class="price-old">(70,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 전 객실 스타일러, 조식 무료</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/대구 호텔골든캐프" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td rowspan="3"><strong>대구시</strong></td>
+          <td rowspan="3"><strong>제이비관광호텔</strong></td>
+          <td rowspan="3">동구 율암로 162<br><small>053-964-2000</small></td>
+          <td rowspan="3">혁신도시 차량 10분</td>
+          <td rowspan="3"><span class="badge badge-mid">중</span></td>
+          <td>스탠다드</td>
+          <td>70,000원<span class="price-old">(80,000)</span></td>
+          <td rowspan="3">
+            <ul class="note-list">
+              <li class="note-pro">✔ 전 객실 스타일러, 조식 무료</li>
+            </ul>
+          </td>
+          <td rowspan="3"><a href="https://map.naver.com/v5/search/대구 제이비관광호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>디럭스</td>
+          <td>80,000원<span class="price-old">(90,000)</span></td>
+        </tr>
+        <tr>
+          <td>한옥</td>
+          <td>80,000원<span class="price-old">(120,000)</span></td>
+        </tr>
+        <tr>
+          <td><strong>대구시</strong></td>
+          <td><strong>퀸벨호텔</strong></td>
+          <td>동구 동촌로 200<br><small>053-282-1000</small></td>
+          <td>시청 25분, 혁신도시 15분</td>
+          <td><span class="badge badge-low">하</span></td>
+          <td>비즈니스</td>
+          <td>90,000원<span class="price-old">(100,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 시청·혁신도시 중간 위치</li>
+              <li class="note-con">✖ 조식 20,000원, 여비 초과</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/대구 퀸벨호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>대구시</strong></td>
+          <td rowspan="2"><strong>앙코르호텔</strong></td>
+          <td rowspan="2">동구 이노밸리로 7<br><small>053-241-2233</small></td>
+          <td rowspan="2">혁신도시 차량 10분</td>
+          <td rowspan="2"><span class="badge badge-low">하</span></td>
+          <td>스탠다드</td>
+          <td>60,000원</td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 안마기, 디럭스 스타일러, 조식/세탁 무료</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/대구 앙코르호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>디럭스</td>
+          <td>60,000원<span class="price-old">(70,000)</span></td>
+        </tr>
+
+        <!-- 경북/강원/인천 -->
+        <tr>
+          <td rowspan="2"><strong>김천시</strong></td>
+          <td rowspan="2"><strong>칸플러스 모텔</strong></td>
+          <td rowspan="2">영남대로 2015-10<br><small>054-910-1155</small></td>
+          <td rowspan="2">도로공사 차량 10분</td>
+          <td rowspan="2"><span class="badge badge-mid">중</span></td>
+          <td>트윈</td>
+          <td>55,000원<span class="price-old">(60,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 조식, 세탁기 무료 이용</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/김천 칸플러스모텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>특실</td>
+          <td>65,000원<span class="price-old">(70,000)</span></td>
+        </tr>
+        <tr>
+          <td><strong>김천시</strong></td>
+          <td><strong>모텔 윈</strong></td>
+          <td>아랫장터길 27<br><small>054-430-0087</small></td>
+          <td>도로공사 차량 15분</td>
+          <td><span class="badge badge-low">하</span></td>
+          <td>일반</td>
+          <td>50,000원<span class="price-old">(60,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 주차 공간 충분</li>
+              <li class="note-con">✖ 조식 미제공, 욕실문 없음</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/김천 모텔윈" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>김천시</strong></td>
+          <td rowspan="2"><strong>큐1 모텔</strong></td>
+          <td rowspan="2">강변로 58<br><small>054-430-1400</small></td>
+          <td rowspan="2">도로공사 차량 15분</td>
+          <td rowspan="2"><span class="badge badge-low">하</span></td>
+          <td>일반</td>
+          <td>50,000원<span class="price-old">(60,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 주차 공간 충분, 세탁기 무료</li>
+              <li class="note-con">✖ 조식 미제공</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/김천 큐1모텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>트윈</td>
+          <td>60,000원<span class="price-old">(70,000)</span></td>
+        </tr>
+
+        <tr>
+          <td><strong>원주시</strong></td>
+          <td><strong>원주시티호텔</strong></td>
+          <td>건강로 4<br><small>033-747-1000</small></td>
+          <td>건보공단 도보 3분</td>
+          <td><span class="badge badge-low">하</span></td>
+          <td>스탠다드 더블/트윈</td>
+          <td>80,000원<span class="price-old">(82,000)</span></td>
+          <td>
+            <ul class="note-list">
+              <li class="note-pro">✔ 주말 100,000원</li>
+              <li class="note-con">✖ 조식 8,000원, 여비 초과</li>
+            </ul>
+          </td>
+          <td><a href="https://map.naver.com/v5/search/원주시티호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>원주시</strong></td>
+          <td rowspan="2"><strong>보스코아 호텔</strong></td>
+          <td rowspan="2">미래로 25<br><small>033-735-5512</small></td>
+          <td rowspan="2">건보공단 도보 3분</td>
+          <td rowspan="2"><span class="badge badge-low">하</span></td>
+          <td>스탠다드</td>
+          <td>60,000원<span class="price-old">(70,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 디럭스 스타일러, 조식 무료</li>
+              <li class="note-con">✖ 객실 어두움, 청결도 미흡</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/원주 보스코아호텔" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>디럭스</td>
+          <td>70,000원<span class="price-old">(80,000)</span></td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>원주시</strong></td>
+          <td rowspan="2"><strong>리버뷰호텔원주</strong></td>
+          <td rowspan="2">건강로 6<br><small>033-742-2222</small></td>
+          <td rowspan="2">건보공단 도보 3분</td>
+          <td rowspan="2"><span class="badge badge-low">하</span></td>
+          <td>스탠다드</td>
+          <td>55,000원<span class="price-old">(60,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 객실 공간 넓음</li>
+              <li class="note-con">✖ 조식 미제공, 방음 취약</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/리버뷰호텔원주" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>트윈</td>
+          <td>65,000원<span class="price-old">(70,000)</span></td>
+        </tr>
+
+        <tr>
+          <td rowspan="2"><strong>인천시</strong></td>
+          <td rowspan="2"><strong>알리스위트</strong></td>
+          <td rowspan="2">남동구 남동대로916번길 15<br><small>032-437-1913</small></td>
+          <td rowspan="2">시청 차량 10분</td>
+          <td rowspan="2"><span class="badge badge-low">하</span></td>
+          <td>프리미엄</td>
+          <td>50,000원<span class="price-old">(65,000)</span></td>
+          <td rowspan="2">
+            <ul class="note-list">
+              <li class="note-pro">✔ 주차 공간 충분</li>
+              <li class="note-con">✖ 조식 미제공, 청결도 미흡</li>
+            </ul>
+          </td>
+          <td rowspan="2"><a href="https://map.naver.com/v5/search/인천 알리스위트" target="_blank" class="btn-check">실시간 잔여확인</a></td>
+        </tr>
+        <tr>
+          <td>스위트</td>
+          <td>70,000원<span class="price-old">(105,000)</span></td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function filterTable() {
+  const input = document.getElementById("searchInput");
+  const filter = input.value.toLowerCase();
+  const table = document.getElementById("hotelTable");
+  const tr = table.getElementsByTagName("tr");
+
+  for (let i = 1; i < tr.length; i++) {
+    let visible = false;
+    const tds = tr[i].getElementsByTagName("td");
+    for (let j = 0; j < tds.length; j++) {
+      if (tds[j]) {
+        if (tds[j].textContent.toLowerCase().indexOf(filter) > -1) {
+          visible = true;
+          break;
+        }
+      }
+    }
+    tr[i].style.display = visible ? "" : "none";
+  }
+}
+</script>
+
+</body>
+</html>
